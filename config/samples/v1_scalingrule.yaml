@@ -1,0 +1,9 @@
+apiVersion: tomerhanochi.com/v1
+kind: ScalingRule
+metadata:
+  labels:
+    app.kubernetes.io/name: nats-autoscaler
+    app.kubernetes.io/managed-by: kustomize
+  name: scalingrule-sample
+spec:
+  # TODO(user): Add fields here

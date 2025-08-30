@@ -1,0 +1,80 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.18.0
+  name: scalingrules.tomerhanochi.com
+spec:
+  group: tomerhanochi.com
+  names:
+    kind: ScalingRule
+    listKind: ScalingRuleList
+    plural: scalingrules
+    singular: scalingrule
+  scope: Namespaced
+  versions:
+  - name: v1
+    schema:
+      openAPIV3Schema:
+        description: ScalingRule is the Schema for the scalingrules API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: spec defines the desired state of ScalingRule
+            properties:
+              deploymentName:
+                type: string
+              maxReplicas:
+                type: integer
+              minReplicas:
+                type: integer
+              namespace:
+                type: string
+              natsMonitoringURL:
+                type: string
+              pollIntervalSeconds:
+                type: integer
+              scaleDownThreshold:
+                type: integer
+              scaleUpThreshold:
+                type: integer
+              subject:
+                type: string
+            required:
+            - deploymentName
+            - maxReplicas
+            - minReplicas
+            - namespace
+            - natsMonitoringURL
+            - pollIntervalSeconds
+            - scaleDownThreshold
+            - scaleUpThreshold
+            - subject
+            type: object
+          status:
+            description: status defines the observed state of ScalingRule
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}
