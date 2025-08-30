@@ -35,26 +35,27 @@ type ScalingRuleSpec struct {
 	// +required
 	Namespace *string `json:"namespace"`
 	// +required
-	MinReplicas int `json:"minReplicas"`
+	MinReplicas int32 `json:"minReplicas"`
 	// +required
-	MaxReplicas int `json:"maxReplicas"`
+	MaxReplicas int32 `json:"maxReplicas"`
 	// +required
 	NatsMonitoringURL *string `json:"natsMonitoringURL"`
 	// +required
-	Subject *string `json:"subject"`
+	AccountName *string `json:"accountName"`
 	// +required
-	ScaleUpThreshold int `json:"scaleUpThreshold"`
+	StreamName *string `json:"streamName"`
 	// +required
-	ScaleDownThreshold int `json:"scaleDownThreshold"`
+	ConsumerName *string `json:"consumerName"`
 	// +required
-	PollIntervalSeconds int `json:"pollIntervalSeconds"`
+	ScaleUpThreshold int64 `json:"scaleUpThreshold"`
+	// +required
+	ScaleDownThreshold int64 `json:"scaleDownThreshold"`
+	// +required
+	PollIntervalSeconds int32 `json:"pollIntervalSeconds"`
 }
 
 // ScalingRuleStatus defines the observed state of ScalingRule.
-type ScalingRuleStatus struct {
-	// INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-}
+type ScalingRuleStatus struct{}
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status

@@ -39,25 +39,36 @@ spec:
           spec:
             description: spec defines the desired state of ScalingRule
             properties:
+              accountName:
+                type: string
+              consumerName:
+                type: string
               deploymentName:
                 type: string
               maxReplicas:
+                format: int32
                 type: integer
               minReplicas:
+                format: int32
                 type: integer
               namespace:
                 type: string
               natsMonitoringURL:
                 type: string
               pollIntervalSeconds:
+                format: int32
                 type: integer
               scaleDownThreshold:
+                format: int64
                 type: integer
               scaleUpThreshold:
+                format: int64
                 type: integer
-              subject:
+              streamName:
                 type: string
             required:
+            - accountName
+            - consumerName
             - deploymentName
             - maxReplicas
             - minReplicas
@@ -66,7 +77,7 @@ spec:
             - pollIntervalSeconds
             - scaleDownThreshold
             - scaleUpThreshold
-            - subject
+            - streamName
             type: object
           status:
             description: status defines the observed state of ScalingRule

@@ -32,12 +32,12 @@ import (
 
 var _ = Describe("ScalingRule Controller", func() {
 	Context("When reconciling a resource", func() {
-		const resourceName = "test-resource"
+		scalingRuleName := "test-scalingrule"
 
 		ctx := context.Background()
 
 		typeNamespacedName := types.NamespacedName{
-			Name:      resourceName,
+			Name:      scalingRuleName,
 			Namespace: "default", // TODO(user):Modify as needed
 		}
 		scalingrule := &tomerhanochicomv1.ScalingRule{}
@@ -48,10 +48,9 @@ var _ = Describe("ScalingRule Controller", func() {
 			if err != nil && errors.IsNotFound(err) {
 				resource := &tomerhanochicomv1.ScalingRule{
 					ObjectMeta: metav1.ObjectMeta{
-						Name:      resourceName,
+						Name:      scalingRuleName,
 						Namespace: "default",
 					},
-					// TODO(user): Specify other spec details if needed.
 				}
 				Expect(k8sClient.Create(ctx, resource)).To(Succeed())
 			}

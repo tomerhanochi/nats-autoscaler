@@ -1,0 +1,16 @@
+apiVersion: tomerhanochi.com/v1
+kind: ScalingRule
+metadata:
+  name: test-scalingrule
+spec:
+  accountName: '$G'
+  consumerName: 'test-consumer'
+  deploymentName: 'test-deployment'
+  maxReplicas: 3
+  minReplicas: 1
+  namespace: default
+  natsMonitoringURL: 'http://nats-headless.default.svc.cluster.local:8222'
+  pollIntervalSeconds: 10
+  scaleDownThreshold: 5
+  scaleUpThreshold: 10
+  streamName: 'test-stream'

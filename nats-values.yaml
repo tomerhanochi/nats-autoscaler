@@ -1,0 +1,10 @@
+config:
+  cluster:
+    enabled: false
+    replicas: 2
+  jetstream:
+    enabled: true
+    fileStore:
+      enabled: false
+    memoryStore:
+      enabled: true

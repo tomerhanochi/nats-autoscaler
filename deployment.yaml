@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: busybox-www
+data:
+  index.html: |
+    <html>
+    <head><title>BusyBox HTTPD</title></head>
+    <body>
+    <h1>Hello from BusyBox httpd!</h1>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: busybox-httpd
+  template:
+    metadata:
+      labels:
+        app: busybox-httpd
+    spec:
+      containers:
+        - name: httpd
+          image: busybox:latest
+          command: ["httpd", "-f", "-h", "/www"]
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: www-data
+              mountPath: /www
+      volumes:
+        - name: www-data
+          configMap:
+            name: busybox-www
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-service
+spec:
+  selector:
+    app: busybox-httpd
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+  type: ClusterIP

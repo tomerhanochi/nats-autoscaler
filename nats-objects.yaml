@@ -1,0 +1,18 @@
+apiVersion: jetstream.nats.io/v1beta2
+kind: Stream
+metadata:
+  name: test-stream
+spec:
+  name: test-stream
+  subjects:
+    - test-subject
+  storage: memory
+  replicas: 1
+---
+apiVersion: jetstream.nats.io/v1beta2
+kind: Consumer
+metadata:
+  name: test-consumer
+spec:
+  streamName: test-stream
+  durableName: test-consumer
