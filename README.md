@@ -6,6 +6,7 @@ See [Assignment](./docs/ASSIGNMENT.md).
 ## Relevant Files
 
 * [scalingrule_controller.go](internal/controller/scalingrule_controller.go)
+* [scalingrule_controller_test.go](internal/controller/scalingrule_controller_test.go)
 * [scalingrule_types.go](api/v1/scalingrule_types.go)
 
 ## Testing
