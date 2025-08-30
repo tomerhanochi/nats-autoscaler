@@ -1,8 +1,16 @@
 # nats-autoscaler
-// TODO(user): Add simple overview of use/purpose
 
 ## Description
-// TODO(user): An in-depth paragraph about your project and overview of use
+See [Assignment](./docs/ASSIGNMENT.md).
+
+## Relevant Files
+
+* [scalingrule_controller.go](internal/controller/scalingrule_controller.go)
+* [scalingrule_types.go](api/v1/scalingrule_types.go)
+
+## Testing
+Unfortunately, envtest does not support running actual workloads, so there is no way to run a nats server on envtest.
+Additionally, I didn't have enough time to write an E2E test. If i had, [Manual Test](./manual-test/README.md) is what it would do.
 
 ## Getting Started
 
