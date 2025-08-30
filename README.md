@@ -9,8 +9,15 @@ See [Assignment](./docs/ASSIGNMENT.md).
 * [scalingrule_types.go](api/v1/scalingrule_types.go)
 
 ## Testing
-Unfortunately, envtest does not support running actual workloads, so there is no way to run a nats server on envtest.
-Additionally, I didn't have enough time to write an E2E test. If i had, [Manual Test](./manual-test/README.md) is what it would do.
+### Automatic Mock Envtest
+```bash
+bin_directory=$(mktemp -d)
+gopath=$(mktemp -d)
+docker build . -f envtest.Dockerfile -t envtest:latest
+docker run --rm -v $(pwd):/project -v ${bin_directory}:/project/bin -v ${gopath}:/go envtest:latest make test
+```
+
+### Manuel E2E Test
 
 ## Getting Started
 

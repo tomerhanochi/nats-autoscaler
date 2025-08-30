@@ -18,14 +18,11 @@ package controller
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"net/http"
-	urllib "net/url"
 	"time"
 
-	"github.com/nats-io/nats-server/v2/server"
 	tomerhanochicomv1 "github.com/tomerhanochi/nats-autoscaler/api/v1"
+	"github.com/tomerhanochi/nats-autoscaler/internal/nats"
 	v1 "k8s.io/api/apps/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
@@ -39,7 +36,8 @@ const RequeueAfterErrorInterval = 10 * time.Second
 // ScalingRuleReconciler reconciles a ScalingRule object
 type ScalingRuleReconciler struct {
 	client.Client
-	Scheme *runtime.Scheme
+	Scheme    *runtime.Scheme
+	JszClient nats.JszClient
 }
 
 // +kubebuilder:rbac:groups=tomerhanochi.com,resources=scalingrules,verbs=get;list;watch;create;update;patch;delete
@@ -68,7 +66,13 @@ func (r *ScalingRuleReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
 
-	pending, err := pendingMessages(scalingRule.Spec.NatsMonitoringURL, scalingRule.Spec.AccountName, scalingRule.Spec.StreamName, scalingRule.Spec.ConsumerName)
+	if r.JszClient == nil {
+		r.JszClient = &nats.Client{
+			Url: *scalingRule.Spec.NatsMonitoringURL,
+		}
+	}
+
+	pending, err := pendingMessages(r.JszClient, scalingRule.Spec.AccountName, scalingRule.Spec.StreamName, scalingRule.Spec.ConsumerName)
 	if err != nil {
 		log.Error(err, "unable to get pending messages", "scalingRuleNamespace", scalingRule.Namespace, "scalingRuleName", scalingRule.Name, "account", scalingRule.Spec.AccountName, "stream", scalingRule.Spec.StreamName, "consumer", scalingRule.Spec.ConsumerName)
 		return ctrl.Result{RequeueAfter: RequeueAfterErrorInterval}, nil
@@ -99,74 +103,14 @@ func (r *ScalingRuleReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	return ctrl.Result{RequeueAfter: time.Duration(scalingRule.Spec.PollIntervalSeconds) * time.Second}, nil
 }
 
-func pendingMessages(url *string, accountName *string, streamName *string, consumerName *string) (int64, error) {
-	jsz, err := fetchJsz(*url)
+func pendingMessages(client nats.JszClient, accountName *string, streamName *string, consumerName *string) (int64, error) {
+	consumer, err := client.Consumer(accountName, streamName, consumerName)
 	if err != nil {
-		return -1, fmt.Errorf("failed to fetch jsz: %e", err)
-	}
-	account, err := extractAccountFromJsz(jsz, accountName)
-	if err != nil {
-		return -1, fmt.Errorf("failed to extract account from jsz: %e", err)
-	}
-	consumer, err := extractConsumerFromAccount(account, streamName, consumerName)
-	if err != nil {
-		return -1, fmt.Errorf("failed to extract consumer from account: %e", err)
+		return -1, fmt.Errorf("failed to find consumer: %e", err)
 	}
 	// Note, this will wrap around for ints larger than ((2 ^ 63) - 1).
 	// If we have so many pending messages, something is very wrong.
 	return int64(consumer.NumPending), nil
-}
-
-func fetchJsz(url string) (*server.JSInfo, error) {
-	parsedUrl, err := urllib.Parse(url)
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse url '%s': %e", url, err)
-	}
-	url = jszUrl(*parsedUrl)
-	res, err := http.Get(url)
-	if err != nil {
-		return nil, fmt.Errorf("failed to fetch jsz from url '%s': %e", url, err)
-	}
-	defer res.Body.Close()
-	var jsz server.JSInfo
-	if err := json.NewDecoder(res.Body).Decode(&jsz); err != nil {
-		return nil, fmt.Errorf("failed to decode json response from '%s': %e", url, err)
-	}
-	return &jsz, nil
-}
-
-func extractAccountFromJsz(jsz *server.JSInfo, accountName *string) (*server.AccountDetail, error) {
-	for _, account := range jsz.AccountDetails {
-		if account.Name != *accountName {
-			continue
-		}
-		return account, nil
-	}
-	return nil, fmt.Errorf("failed to find account named '%s'", *accountName)
-}
-
-func jszUrl(url urllib.URL) string {
-	url = *url.JoinPath("jsz")
-	q := url.Query()
-	q.Set("consumers", "true")
-	url.RawQuery = q.Encode()
-	return url.String()
-}
-
-func extractConsumerFromAccount(account *server.AccountDetail, streamName *string, consumerName *string) (*server.ConsumerInfo, error) {
-	for _, stream := range account.Streams {
-		if stream.Name != *streamName {
-			continue
-		}
-		for _, consumer := range stream.Consumer {
-			if consumer.Name != *consumerName {
-				continue
-			}
-			return consumer, nil
-		}
-		return nil, fmt.Errorf("failed to find consumer named '%s' for stream named '%s' in account named '%s'", *consumerName, *streamName, account.Name)
-	}
-	return nil, fmt.Errorf("failed to find stream named '%s' in account named '%s'", *streamName, account.Name)
 }
 
 // SetupWithManager sets up the controller with the Manager.
